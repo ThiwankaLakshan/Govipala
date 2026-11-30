@@ -10,10 +10,11 @@ class AdminApiService {
   static String? adminToken = 'dev_admin_admin@govipala.lk';
 
   static Map<String, String> _headers() {
+    final token = ApiService.authToken ?? adminToken;
     return {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      if (adminToken != null) 'Authorization': 'Bearer $adminToken',
+      if (token != null) 'Authorization': 'Bearer $token',
     };
   }
 

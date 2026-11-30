@@ -9,10 +9,14 @@ import '../models/notification.dart';
 import '../models/review.dart';
 
 class ApiService {
-  // Uses localhost:3000 for web/desktop and 10.0.2.2:3000 for Android emulator
-  static String baseUrl = kIsWeb
-      ? 'http://localhost:3000/api/v1'
-      : 'http://10.0.2.2:3000/api/v1';
+  // Uses same host on port 3000 for web, localhost for desktop, and 10.0.2.2:3000 for Android emulator
+  static String get baseUrl {
+    if (kIsWeb) {
+      final host = Uri.base.host.isNotEmpty ? Uri.base.host : 'localhost';
+      return 'http://$host:3000/api/v1';
+    }
+    return 'http://10.0.2.2:3000/api/v1';
+  }
 
   static String? authToken;
 

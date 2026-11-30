@@ -332,7 +332,24 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _errorMessage != null
-                    ? Center(child: Text(_errorMessage!, style: GoviTextStyles.caption))
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.error_outline, size: 40, color: GoviColors.error),
+                            const SizedBox(height: GoviSpacing.xs),
+                            Text('දත්ත ලබා ගැනීමට නොහැකි විය', style: GoviTextStyles.heading2),
+                            const SizedBox(height: GoviSpacing.xxs),
+                            Text(_errorMessage!, style: GoviTextStyles.caption, textAlign: TextAlign.center),
+                            const SizedBox(height: GoviSpacing.md),
+                            ElevatedButton.icon(
+                              onPressed: _loadUsers,
+                              icon: const Icon(Icons.refresh, size: 18),
+                              label: const Text('නැවත උත්සාහ කරන්න (Retry)'),
+                            ),
+                          ],
+                        ),
+                      )
                     : _users.isEmpty
                         ? const EmptyState(
                             icon: Icons.person_off_outlined,

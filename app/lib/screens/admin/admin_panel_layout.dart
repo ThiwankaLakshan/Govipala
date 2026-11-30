@@ -30,11 +30,17 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout> {
   void initState() {
     super.initState();
     _screens = [
-      AdminDashboardScreen(onNavigate: (index) => setState(() => _selectedIndex = index)),
+      AdminDashboardScreen(onNavigate: (index) => _onTabSelected(index)),
       const AdminUsersScreen(),
       const AdminMachinesScreen(),
       const AdminAuditLogScreen(),
     ];
+  }
+
+  void _onTabSelected(int index) {
+    if (index >= 0 && index < _screens.length) {
+      setState(() => _selectedIndex = index);
+    }
   }
 
   @override
@@ -48,24 +54,29 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout> {
             automaticallyImplyLeading: false,
             title: Row(
               children: [
-                const Text('🌾', style: TextStyle(fontSize: 24)),
+                const Text('🌾', style: TextStyle(fontSize: 22)),
                 const SizedBox(width: GoviSpacing.xs),
-                Text(
-                  'ගොවිපල පරිපාලක පුවරුව (Govipala Admin)',
-                  style: GoviTextStyles.heading2.copyWith(color: Colors.white),
-                ),
-                const SizedBox(width: GoviSpacing.sm),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: GoviColors.accentDark,
-                    borderRadius: BorderRadius.circular(GoviSpacing.radiusSm),
-                  ),
-                  child: const Text(
-                    'පදවිය නියමුව (Padaviya Pilot)',
-                    style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                Flexible(
+                  child: Text(
+                    isWide ? 'ගොවිපල පරිපාලක පුවරුව (Govipala Admin)' : 'පරිපාලක (Admin)',
+                    style: GoviTextStyles.heading2.copyWith(color: Colors.white),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (isWide) ...[
+                  const SizedBox(width: GoviSpacing.sm),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: GoviColors.accentDark,
+                      borderRadius: BorderRadius.circular(GoviSpacing.radiusSm),
+                    ),
+                    child: const Text(
+                      'පදවිය නියමුව (Padaviya Pilot)',
+                      style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
               ],
             ),
             actions: [
@@ -76,7 +87,7 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout> {
                     backgroundColor: Colors.white.withOpacity(0.15),
                   ),
                   icon: const Icon(Icons.phone_android, size: 18),
-                  label: const Text('මොබයිල් දැක්ම (Mobile App)'),
+                  label: Text(isWide ? 'මොබයිල් දැක්ම (Mobile App)' : 'මොබයිල්'),
                   onPressed: widget.onSwitchToMobileApp,
                 ),
               if (widget.onLogout != null) ...[
@@ -87,7 +98,7 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout> {
                     backgroundColor: Colors.red.withOpacity(0.3),
                   ),
                   icon: const Icon(Icons.logout_rounded, size: 18),
-                  label: const Text('ඉවත්වන්න (Logout)'),
+                  label: Text(isWide ? 'ඉවත්වන්න (Logout)' : 'ඉවත්වන්න'),
                   onPressed: widget.onLogout,
                 ),
               ],
@@ -99,9 +110,7 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout> {
               if (isWide)
                 NavigationRail(
                   selectedIndex: _selectedIndex,
-                  onDestinationSelected: (index) {
-                    setState(() => _selectedIndex = index);
-                  },
+                  onDestinationSelected: _onTabSelected,
                   labelType: NavigationRailLabelType.all,
                   selectedLabelTextStyle: GoviTextStyles.caption.copyWith(
                     color: GoviColors.primary,
@@ -135,7 +144,10 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout> {
                 ),
               if (isWide) const VerticalDivider(thickness: 1, width: 1),
               Expanded(
-                child: _screens[_selectedIndex],
+                child: IndexedStack(
+                  index: _selectedIndex,
+                  children: _screens,
+                ),
               ),
             ],
           ),
@@ -143,7 +155,7 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout> {
               ? null
               : BottomNavigationBar(
                   currentIndex: _selectedIndex,
-                  onTap: (index) => setState(() => _selectedIndex = index),
+                  onTap: _onTabSelected,
                   type: BottomNavigationBarType.fixed,
                   selectedItemColor: GoviColors.primary,
                   items: const [
