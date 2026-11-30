@@ -8,3 +8,4 @@ router.post('/login', login);
 router.post('/register', directRegister);
 
 export default router;
+

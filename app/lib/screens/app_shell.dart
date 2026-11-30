@@ -53,7 +53,7 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
 
-        // Floating dev mode switcher pill
+        // Floating pill with Logout button and Online status indicator
         Positioned(
           top: 8,
           right: 12,
@@ -70,28 +70,42 @@ class _AppShellState extends State<AppShell> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildModeButton(
-                      mode: AppViewMode.auth,
-                      label: '🔒 පිවිසුම (Login)',
-                      tooltip: 'මුල් පිවිසුම් පිටුව (Login & Account Creation)',
-                    ),
-                    const SizedBox(width: 3),
-                    _buildModeButton(
-                      mode: AppViewMode.admin,
-                      label: '🛡️ පරිපාලක (Admin)',
-                      tooltip: 'පරිපාලක පුවරුව (Admin Web Panel)',
-                    ),
-                    const SizedBox(width: 3),
-                    _buildModeButton(
-                      mode: AppViewMode.farmer,
-                      label: '🌾 ගොවි (Farmer)',
-                      tooltip: 'ගොවි දැක්ම (Farmer View)',
-                    ),
-                    const SizedBox(width: 3),
-                    _buildModeButton(
-                      mode: AppViewMode.owner,
-                      label: '🚜 හිමිකරු (Owner)',
-                      tooltip: 'හිමිකරු දැක්ම (Owner View)',
+                    // Logout button - Navigates to Login page
+                    Tooltip(
+                      message: 'පද්ධතියෙන් ඉවත්වන්න (Logout)',
+                      child: InkWell(
+                        onTap: () async {
+                          await _authService.logout();
+                          if (mounted) {
+                            setState(() => _currentMode = AppViewMode.auth);
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: _currentMode != AppViewMode.auth
+                                ? Colors.red.withOpacity(0.85)
+                                : Colors.white12,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.logout_rounded, size: 13, color: Colors.white),
+                              SizedBox(width: 4),
+                              Text(
+                                'ඉවත්වන්න (Logout)',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 6),
                     // Offline simulator toggle
@@ -180,35 +194,5 @@ class _AppShellState extends State<AppShell> {
           },
         );
     }
-  }
-
-  Widget _buildModeButton({
-    required AppViewMode mode,
-    required String label,
-    required String tooltip,
-  }) {
-    final isSelected = _currentMode == mode;
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: () => setState(() => _currentMode = mode),
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: isSelected ? GoviColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: isSelected ? Colors.white : Colors.white70,
-              fontSize: 11,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
