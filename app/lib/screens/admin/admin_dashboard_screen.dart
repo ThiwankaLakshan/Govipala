@@ -97,12 +97,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'පරිපාලක පාලක පුවරුව (Admin Dashboard)',
+                      'පද්ධති තත්ත්ව සාරාංශය (System Overview)',
                       style: GoviTextStyles.heading1,
                     ),
                     const SizedBox(height: GoviSpacing.xxs),
                     Text(
-                      'පදවිය ප්‍රාදේශීය ලේකම් කොට්ඨාස නියමු ව්‍යාපෘතිය (Padaviya Pilot)',
+                      'පදවිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය — තත්‍ය කාලීන දත්ත (Padaviya Live Data)',
                       style: GoviTextStyles.caption.copyWith(color: GoviColors.textSecondary),
                     ),
                   ],

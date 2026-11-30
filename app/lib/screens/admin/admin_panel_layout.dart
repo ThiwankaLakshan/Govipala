@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/text_styles.dart';
 import 'admin_dashboard_screen.dart';
 import 'admin_users_screen.dart';
 import 'admin_machines_screen.dart';
@@ -21,14 +19,19 @@ class AdminPanelLayout extends StatefulWidget {
   State<AdminPanelLayout> createState() => _AdminPanelLayoutState();
 }
 
-class _AdminPanelLayoutState extends State<AdminPanelLayout> {
-  int _selectedIndex = 0;
-
+class _AdminPanelLayoutState extends State<AdminPanelLayout>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
   late final List<Widget> _screens;
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 4, vsync: this);
+    _tabController.addListener(() {
+      if (mounted) setState(() {});
+    });
+
     _screens = [
       AdminDashboardScreen(onNavigate: (index) => _onTabSelected(index)),
       const AdminUsersScreen(),
@@ -37,148 +40,143 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout> {
     ];
   }
 
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
   void _onTabSelected(int index) {
     if (index >= 0 && index < _screens.length) {
-      setState(() => _selectedIndex = index);
+      _tabController.animateTo(index);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 720;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isCompact = screenWidth < 700;
 
-        return Scaffold(
-          appBar: AppBar(
-            automaticallyImplyLeading: false,
-            title: Row(
-              children: [
-                const Text('🌾', style: TextStyle(fontSize: 22)),
-                const SizedBox(width: GoviSpacing.xs),
-                Flexible(
-                  child: Text(
-                    isWide ? 'ගොවිපල පරිපාලක පුවරුව (Govipala Admin)' : 'පරිපාලක (Admin)',
-                    style: GoviTextStyles.heading2.copyWith(color: Colors.white),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (isWide) ...[
-                  const SizedBox(width: GoviSpacing.sm),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: GoviColors.accentDark,
-                      borderRadius: BorderRadius.circular(GoviSpacing.radiusSm),
-                    ),
-                    child: const Text(
-                      'පදවිය නියමුව (Padaviya Pilot)',
-                      style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              ],
+    return Scaffold(
+      backgroundColor: GoviColors.background,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: GoviColors.primaryDark,
+        foregroundColor: Colors.white,
+        elevation: 2,
+        titleSpacing: 16,
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Text('🌾', style: TextStyle(fontSize: 18)),
             ),
-            actions: [
-              if (widget.onSwitchToMobileApp != null)
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    backgroundColor: Colors.white.withOpacity(0.15),
-                  ),
-                  icon: const Icon(Icons.phone_android, size: 18),
-                  label: Text(isWide ? 'මොබයිල් දැක්ම (Mobile App)' : 'මොබයිල්'),
-                  onPressed: widget.onSwitchToMobileApp,
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                isCompact ? 'පරිපාලක (Admin)' : 'ගොවිපල පරිපාලක පුවරුව (Govipala Admin)',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
                 ),
-              if (widget.onLogout != null) ...[
-                const SizedBox(width: 8),
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    backgroundColor: Colors.red.withOpacity(0.3),
-                  ),
-                  icon: const Icon(Icons.logout_rounded, size: 18),
-                  label: Text(isWide ? 'ඉවත්වන්න (Logout)' : 'ඉවත්වන්න'),
-                  onPressed: widget.onLogout,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (!isCompact) ...[
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: GoviColors.accent,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              ],
-              const SizedBox(width: GoviSpacing.md),
-            ],
-          ),
-          body: Row(
-            children: [
-              if (isWide)
-                NavigationRail(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: _onTabSelected,
-                  labelType: NavigationRailLabelType.all,
-                  selectedLabelTextStyle: GoviTextStyles.caption.copyWith(
-                    color: GoviColors.primary,
+                child: const Text(
+                  'පදවිය නියමුව (Padaviya Pilot)',
+                  style: TextStyle(
+                    color: GoviColors.textPrimary,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
-                  unselectedLabelTextStyle: GoviTextStyles.caption.copyWith(
-                    color: GoviColors.textSecondary,
-                  ),
-                  destinations: const [
-                    NavigationRailDestination(
-                      icon: Icon(Icons.dashboard_outlined),
-                      selectedIcon: Icon(Icons.dashboard, color: GoviColors.primary),
-                      label: Text('පුවරුව (Dashboard)'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.people_outline),
-                      selectedIcon: Icon(Icons.people, color: GoviColors.primary),
-                      label: Text('පරිශීලකයින් (Users)'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.precision_manufacturing_outlined),
-                      selectedIcon: Icon(Icons.precision_manufacturing, color: GoviColors.primary),
-                      label: Text('යන්ත්‍ර (Machines)'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.history_edu_outlined),
-                      selectedIcon: Icon(Icons.history_edu, color: GoviColors.primary),
-                      label: Text('විගණනය (Audit)'),
-                    ),
-                  ],
-                ),
-              if (isWide) const VerticalDivider(thickness: 1, width: 1),
-              Expanded(
-                child: IndexedStack(
-                  index: _selectedIndex,
-                  children: _screens,
                 ),
               ),
             ],
-          ),
-          bottomNavigationBar: isWide
-              ? null
-              : BottomNavigationBar(
-                  currentIndex: _selectedIndex,
-                  onTap: _onTabSelected,
-                  type: BottomNavigationBarType.fixed,
-                  selectedItemColor: GoviColors.primary,
-                  items: const [
-                    BottomNavigationBarItem(
-                      icon: Icon(Icons.dashboard),
-                      label: 'පුවරුව',
-                    ),
-                    BottomNavigationBarItem(
-                      icon: Icon(Icons.people),
-                      label: 'පරිශීලකයින්',
-                    ),
-                    BottomNavigationBarItem(
-                      icon: Icon(Icons.precision_manufacturing),
-                      label: 'යන්ත්‍ර',
-                    ),
-                    BottomNavigationBarItem(
-                      icon: Icon(Icons.history_edu),
-                      label: 'විගණනය',
-                    ),
-                  ],
+          ],
+        ),
+        actions: [
+          if (widget.onSwitchToMobileApp != null)
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.white.withOpacity(0.15),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              icon: const Icon(Icons.phone_android, size: 16),
+              label: Text(
+                isCompact ? 'මොබයිල්' : 'මොබයිල් දැක්ම (Mobile App)',
+                style: const TextStyle(fontSize: 12),
+              ),
+              onPressed: widget.onSwitchToMobileApp,
+            ),
+          // Reserved space for the floating Logout/Online pill on the top right
+          const SizedBox(width: 180),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48),
+          child: Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              color: Color(0xFF1E4D38),
+              border: Border(
+                bottom: BorderSide(color: Colors.black26, width: 1),
+              ),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              isScrollable: isCompact,
+              tabAlignment: isCompact ? TabAlignment.start : TabAlignment.center,
+              indicatorColor: GoviColors.accent,
+              indicatorWeight: 3.5,
+              indicatorSize: TabBarIndicatorSize.tab,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white70,
+              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 13),
+              tabs: const [
+                Tab(
+                  icon: Icon(Icons.dashboard_rounded, size: 18),
+                  text: 'පුවරුව (Dashboard)',
+                  iconMargin: EdgeInsets.only(bottom: 2),
                 ),
-        );
-      },
+                Tab(
+                  icon: Icon(Icons.people_alt_rounded, size: 18),
+                  text: 'පරිශීලකයින් (Users)',
+                  iconMargin: EdgeInsets.only(bottom: 2),
+                ),
+                Tab(
+                  icon: Icon(Icons.precision_manufacturing_rounded, size: 18),
+                  text: 'යන්ත්‍ර (Machines)',
+                  iconMargin: EdgeInsets.only(bottom: 2),
+                ),
+                Tab(
+                  icon: Icon(Icons.history_edu_rounded, size: 18),
+                  text: 'විගණනය (Audit Log)',
+                  iconMargin: EdgeInsets.only(bottom: 2),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      body: IndexedStack(
+        index: _tabController.index,
+        children: _screens,
+      ),
     );
   }
 }
