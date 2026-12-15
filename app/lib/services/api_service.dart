@@ -9,10 +9,17 @@ import '../models/notification.dart';
 import '../models/review.dart';
 
 class ApiService {
-  // Uses same host on port 3000 for web, localhost for desktop, and 10.0.2.2:3000 for Android emulator
+  // Uses port 3000 when running under local Flutter dev server (port 8080),
+  // same origin when served from the backend or a public tunnel, and 10.0.2.2:3000 for Android emulator.
   static String get baseUrl {
     if (kIsWeb) {
       final host = Uri.base.host.isNotEmpty ? Uri.base.host : 'localhost';
+      if ((host == 'localhost' || host == '127.0.0.1') && Uri.base.port == 8080) {
+        return 'http://$host:3000/api/v1';
+      }
+      if (Uri.base.hasAuthority) {
+        return '${Uri.base.origin}/api/v1';
+      }
       return 'http://$host:3000/api/v1';
     }
     return 'http://10.0.2.2:3000/api/v1';

@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import path from 'path';
+import fs from 'fs';
 import userRoutes from './routes/userRoutes';
 import locationRoutes from './routes/locationRoutes';
 import machineRoutes from './routes/machineRoutes';
@@ -15,10 +17,15 @@ export const app = express();
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: false,
   })
 );
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
+
+const webBuildDir = path.resolve(__dirname, '../../app/build/web');
+const webIndexHtml = path.join(webBuildDir, 'index.html');
+const hasWebBuild = fs.existsSync(webIndexHtml);
 
 // Health check & API index
 const apiInfoPayload = () => ({
@@ -40,9 +47,11 @@ const apiInfoPayload = () => ({
   ],
 });
 
-app.get('/', (_req, res) => {
-  res.status(200).json(apiInfoPayload());
-});
+if (!hasWebBuild) {
+  app.get('/', (_req, res) => {
+    res.status(200).json(apiInfoPayload());
+  });
+}
 
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'govipala-api', timestamp: new Date().toISOString() });
@@ -65,6 +74,14 @@ app.use('/api/v1/bookings', bookingRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/auth', authRoutes);
+
+// Serve compiled Flutter Web app on the same origin when built (enables single-port tunneling)
+if (hasWebBuild) {
+  app.use(express.static(webBuildDir));
+  app.get(/^\/(?!api(?:\/|$)).*/, (_req, res) => {
+    res.sendFile(webIndexHtml);
+  });
+}
 
 // Fallback 404 handler
 app.use((_req, res) => {
