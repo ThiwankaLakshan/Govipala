@@ -52,6 +52,23 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout>
     }
   }
 
+  Tab _buildAdminTab(IconData icon, String label) {
+    return Tab(
+      height: 50,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(label, overflow: TextOverflow.ellipsis),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -133,9 +150,10 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout>
           SizedBox(width: isCompact ? 196 : 220),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
+          preferredSize: const Size.fromHeight(50),
           child: Container(
             width: double.infinity,
+            height: 50,
             decoration: const BoxDecoration(
               color: Color(0xFF1E4D38),
               border: Border(
@@ -145,35 +163,25 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout>
             child: TabBar(
               controller: _tabController,
               isScrollable: isCompact,
-              tabAlignment: isCompact ? TabAlignment.start : TabAlignment.center,
-              indicatorColor: GoviColors.accent,
-              indicatorWeight: 3.5,
+              tabAlignment: isCompact ? TabAlignment.start : TabAlignment.fill,
+              dividerColor: Colors.transparent,
               indicatorSize: TabBarIndicatorSize.tab,
+              indicator: BoxDecoration(
+                color: Colors.white.withOpacity(0.12),
+                border: const Border(
+                  bottom: BorderSide(color: GoviColors.accent, width: 3.5),
+                ),
+              ),
               labelColor: Colors.white,
               unselectedLabelColor: Colors.white70,
               labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 13),
-              tabs: const [
-                Tab(
-                  icon: Icon(Icons.dashboard_rounded, size: 18),
-                  text: 'පුවරුව (Dashboard)',
-                  iconMargin: EdgeInsets.only(bottom: 2),
-                ),
-                Tab(
-                  icon: Icon(Icons.people_alt_rounded, size: 18),
-                  text: 'පරිශීලකයින් (Users)',
-                  iconMargin: EdgeInsets.only(bottom: 2),
-                ),
-                Tab(
-                  icon: Icon(Icons.precision_manufacturing_rounded, size: 18),
-                  text: 'යන්ත්‍ර (Machines)',
-                  iconMargin: EdgeInsets.only(bottom: 2),
-                ),
-                Tab(
-                  icon: Icon(Icons.history_edu_rounded, size: 18),
-                  text: 'විගණනය (Audit Log)',
-                  iconMargin: EdgeInsets.only(bottom: 2),
-                ),
+              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+              labelPadding: EdgeInsets.symmetric(horizontal: isCompact ? 16 : 8),
+              tabs: [
+                _buildAdminTab(Icons.dashboard_rounded, 'පුවරුව (Dashboard)'),
+                _buildAdminTab(Icons.people_alt_rounded, 'පරිශීලකයින් (Users)'),
+                _buildAdminTab(Icons.precision_manufacturing_rounded, 'යන්ත්‍ර (Machines)'),
+                _buildAdminTab(Icons.history_edu_rounded, 'විගණනය (Audit Log)'),
               ],
             ),
           ),
