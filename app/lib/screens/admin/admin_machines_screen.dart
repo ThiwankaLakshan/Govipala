@@ -280,15 +280,16 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Row(
+                                            Wrap(
+                                              spacing: GoviSpacing.xs,
+                                              runSpacing: GoviSpacing.xxs,
+                                              crossAxisAlignment: WrapCrossAlignment.center,
                                               children: [
-                                                Expanded(
-                                                  child: Text(
-                                                    '${machine.brand} ${machine.modelName ?? ''}',
-                                                    style: GoviTextStyles.heading2.copyWith(fontSize: 16),
-                                                  ),
+                                                Text(
+                                                  '${machine.brand} ${machine.modelName ?? ''}',
+                                                  style: GoviTextStyles.heading2.copyWith(fontSize: 16),
                                                 ),
-                                                if (machine.driveType != null) ...[
+                                                if (machine.driveType != null)
                                                   Container(
                                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                                     decoration: BoxDecoration(
@@ -303,8 +304,6 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
                                                       ),
                                                     ),
                                                   ),
-                                                  const SizedBox(width: GoviSpacing.xs),
-                                                ],
                                                 StatusChip(status: machine.isActive ? 'active' : 'inactive'),
                                               ],
                                             ),

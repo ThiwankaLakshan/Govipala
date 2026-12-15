@@ -67,12 +67,16 @@ class CountCard extends StatelessWidget {
                 color: themeColor,
                 fontWeight: FontWeight.bold,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             if (subtitle != null) ...[
               const SizedBox(height: GoviSpacing.xxs),
               Text(
                 subtitle!,
                 style: GoviTextStyles.caption.copyWith(color: GoviColors.textSecondary),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ],

@@ -39,7 +39,8 @@ class GoviTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: GoviColors.primary,
           foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(GoviSpacing.buttonHeight),
+          minimumSize: const Size(64, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(GoviSpacing.buttonRadius),
           ),
@@ -50,7 +51,8 @@ class GoviTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: GoviColors.primary,
-          minimumSize: const Size.fromHeight(GoviSpacing.buttonHeight),
+          minimumSize: const Size(64, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           side: const BorderSide(color: GoviColors.primary, width: 1.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(GoviSpacing.buttonRadius),

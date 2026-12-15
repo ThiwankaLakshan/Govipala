@@ -93,19 +93,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'පද්ධති තත්ත්ව සාරාංශය (System Overview)',
-                      style: GoviTextStyles.heading1,
-                    ),
-                    const SizedBox(height: GoviSpacing.xxs),
-                    Text(
-                      'පදවිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය — තත්‍ය කාලීන දත්ත (Padaviya Live Data)',
-                      style: GoviTextStyles.caption.copyWith(color: GoviColors.textSecondary),
-                    ),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'පද්ධති තත්ත්ව සාරාංශය (System Overview)',
+                        style: GoviTextStyles.heading1,
+                      ),
+                      const SizedBox(height: GoviSpacing.xxs),
+                      Text(
+                        'පදවිය ප්‍රාදේශීය ලේකම් කොට්ඨාසය — තත්‍ය කාලීන දත්ත (Padaviya Live Data)',
+                        style: GoviTextStyles.caption.copyWith(color: GoviColors.textSecondary),
+                      ),
+                    ],
+                  ),
                 ),
                 IconButton(
                   tooltip: 'නැවුම් කරන්න (Refresh)',
@@ -121,42 +123,46 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             const SizedBox(height: GoviSpacing.sm),
             LayoutBuilder(
               builder: (context, constraints) {
-                final crossAxisCount = constraints.maxWidth > 900 ? 4 : (constraints.maxWidth > 600 ? 2 : 1);
-                return GridView.count(
+                final crossAxisCount = constraints.maxWidth > 900 ? 4 : (constraints.maxWidth > 560 ? 2 : 1);
+                final cards = [
+                  CountCard(
+                    title: 'මුළු පරිශීලකයින් (Total Users)',
+                    value: stats.users.totalUsers.toString(),
+                    icon: Icons.people_outline,
+                    color: GoviColors.primary,
+                    subtitle: '${stats.users.activeUsers} සක්‍රීය (Active)',
+                  ),
+                  CountCard(
+                    title: 'ගොවීන් (Farmers)',
+                    value: stats.users.farmers.toString(),
+                    icon: Icons.agriculture_outlined,
+                    color: GoviColors.accent,
+                  ),
+                  CountCard(
+                    title: 'යන්ත්‍ර හිමිකරුවන් (Owners)',
+                    value: stats.users.owners.toString(),
+                    icon: Icons.precision_manufacturing_outlined,
+                    color: GoviColors.accentDark,
+                    subtitle: '${stats.users.bothRoles} දෙපාර්ශවයම (Both)',
+                  ),
+                  CountCard(
+                    title: 'අත්හිටවූ ගිණුම් (Suspended)',
+                    value: stats.users.suspendedUsers.toString(),
+                    icon: Icons.block_outlined,
+                    color: stats.users.suspendedUsers > 0 ? GoviColors.error : GoviColors.textSecondary,
+                  ),
+                ];
+                return GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: GoviSpacing.md,
-                  mainAxisSpacing: GoviSpacing.md,
-                  childAspectRatio: 2.2,
-                  children: [
-                    CountCard(
-                      title: 'මුළු පරිශීලකයින් (Total Users)',
-                      value: stats.users.totalUsers.toString(),
-                      icon: Icons.people_outline,
-                      color: GoviColors.primary,
-                      subtitle: '${stats.users.activeUsers} සක්‍රීය (Active)',
-                    ),
-                    CountCard(
-                      title: 'ගොවීන් (Farmers)',
-                      value: stats.users.farmers.toString(),
-                      icon: Icons.agriculture_outlined,
-                      color: GoviColors.accent,
-                    ),
-                    CountCard(
-                      title: 'යන්ත්‍ර හිමිකරුවන් (Owners)',
-                      value: stats.users.owners.toString(),
-                      icon: Icons.precision_manufacturing_outlined,
-                      color: GoviColors.accentDark,
-                      subtitle: '${stats.users.bothRoles} දෙපාර්ශවයම (Both)',
-                    ),
-                    CountCard(
-                      title: 'අත්හිටවූ ගිණුම් (Suspended)',
-                      value: stats.users.suspendedUsers.toString(),
-                      icon: Icons.block_outlined,
-                      color: stats.users.suspendedUsers > 0 ? GoviColors.error : GoviColors.textSecondary,
-                    ),
-                  ],
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    crossAxisSpacing: GoviSpacing.md,
+                    mainAxisSpacing: GoviSpacing.md,
+                    mainAxisExtent: 136,
+                  ),
+                  itemCount: cards.length,
+                  itemBuilder: (_, index) => cards[index],
                 );
               },
             ),
@@ -168,34 +174,38 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             const SizedBox(height: GoviSpacing.sm),
             LayoutBuilder(
               builder: (context, constraints) {
-                final crossAxisCount = constraints.maxWidth > 900 ? 3 : (constraints.maxWidth > 600 ? 2 : 1);
-                return GridView.count(
+                final crossAxisCount = constraints.maxWidth > 900 ? 3 : (constraints.maxWidth > 560 ? 2 : 1);
+                final cards = [
+                  CountCard(
+                    title: 'ලියාපදිංචි යන්ත්‍ර (Total Machines)',
+                    value: stats.machines.totalMachines.toString(),
+                    icon: Icons.build_circle_outlined,
+                    color: GoviColors.primary,
+                  ),
+                  CountCard(
+                    title: 'වෙන්කරවාගත හැකි යන්ත්‍ර (Active)',
+                    value: stats.machines.activeMachines.toString(),
+                    icon: Icons.check_circle_outline,
+                    color: GoviColors.success,
+                  ),
+                  CountCard(
+                    title: 'අක්‍රීය යන්ත්‍ර (Inactive)',
+                    value: stats.machines.inactiveMachines.toString(),
+                    icon: Icons.pause_circle_outline,
+                    color: GoviColors.textSecondary,
+                  ),
+                ];
+                return GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: GoviSpacing.md,
-                  mainAxisSpacing: GoviSpacing.md,
-                  childAspectRatio: 2.2,
-                  children: [
-                    CountCard(
-                      title: 'ලියාපදිංචි යන්ත්‍ර (Total Machines)',
-                      value: stats.machines.totalMachines.toString(),
-                      icon: Icons.build_circle_outlined,
-                      color: GoviColors.primary,
-                    ),
-                    CountCard(
-                      title: 'වෙන්කරවාගත හැකි යන්ත්‍ර (Active)',
-                      value: stats.machines.activeMachines.toString(),
-                      icon: Icons.check_circle_outline,
-                      color: GoviColors.success,
-                    ),
-                    CountCard(
-                      title: 'අක්‍රීය යන්ත්‍ර (Inactive)',
-                      value: stats.machines.inactiveMachines.toString(),
-                      icon: Icons.pause_circle_outline,
-                      color: GoviColors.textSecondary,
-                    ),
-                  ],
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    crossAxisSpacing: GoviSpacing.md,
+                    mainAxisSpacing: GoviSpacing.md,
+                    mainAxisExtent: 120,
+                  ),
+                  itemCount: cards.length,
+                  itemBuilder: (_, index) => cards[index],
                 );
               },
             ),
@@ -207,40 +217,44 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             const SizedBox(height: GoviSpacing.sm),
             LayoutBuilder(
               builder: (context, constraints) {
-                final crossAxisCount = constraints.maxWidth > 900 ? 4 : (constraints.maxWidth > 600 ? 2 : 1);
-                return GridView.count(
+                final crossAxisCount = constraints.maxWidth > 900 ? 4 : (constraints.maxWidth > 560 ? 2 : 1);
+                final cards = [
+                  CountCard(
+                    title: 'අද දින වෙන්කිරීම් (Today)',
+                    value: stats.bookings.bookingsToday.toString(),
+                    icon: Icons.today_outlined,
+                    color: GoviColors.primary,
+                  ),
+                  CountCard(
+                    title: 'තහවුරු කිරීමට ඇති (Pending)',
+                    value: stats.bookings.pendingBookings.toString(),
+                    icon: Icons.pending_actions_outlined,
+                    color: GoviColors.warning,
+                  ),
+                  CountCard(
+                    title: 'තහවුරු කළ (Confirmed)',
+                    value: stats.bookings.confirmedBookings.toString(),
+                    icon: Icons.event_available_outlined,
+                    color: GoviColors.success,
+                  ),
+                  CountCard(
+                    title: 'සම්පූර්ණ වූ (Completed)',
+                    value: stats.bookings.completedBookings.toString(),
+                    icon: Icons.task_alt_outlined,
+                    color: GoviColors.accentDark,
+                  ),
+                ];
+                return GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: GoviSpacing.md,
-                  mainAxisSpacing: GoviSpacing.md,
-                  childAspectRatio: 2.2,
-                  children: [
-                    CountCard(
-                      title: 'අද දින වෙන්කිරීම් (Today)',
-                      value: stats.bookings.bookingsToday.toString(),
-                      icon: Icons.today_outlined,
-                      color: GoviColors.primary,
-                    ),
-                    CountCard(
-                      title: 'තහවුරු කිරීමට ඇති (Pending)',
-                      value: stats.bookings.pendingBookings.toString(),
-                      icon: Icons.pending_actions_outlined,
-                      color: GoviColors.warning,
-                    ),
-                    CountCard(
-                      title: 'තහවුරු කළ (Confirmed)',
-                      value: stats.bookings.confirmedBookings.toString(),
-                      icon: Icons.event_available_outlined,
-                      color: GoviColors.success,
-                    ),
-                    CountCard(
-                      title: 'සම්පූර්ණ වූ (Completed)',
-                      value: stats.bookings.completedBookings.toString(),
-                      icon: Icons.task_alt_outlined,
-                      color: GoviColors.accentDark,
-                    ),
-                  ],
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    crossAxisSpacing: GoviSpacing.md,
+                    mainAxisSpacing: GoviSpacing.md,
+                    mainAxisExtent: 120,
+                  ),
+                  itemCount: cards.length,
+                  itemBuilder: (_, index) => cards[index],
                 );
               },
             ),

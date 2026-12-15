@@ -108,6 +108,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   }
 
   void _showAddUserDialog() {
+    final messenger = ScaffoldMessenger.of(context);
     final nameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
     final emailCtrl = TextEditingController();
@@ -119,7 +120,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
+        builder: (dialogContext, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(GoviSpacing.radiusMd)),
           title: Text('නව පරිශීලකයෙකු ලියාපදිංචි කිරීම (Add User)', style: GoviTextStyles.heading2),
           content: SingleChildScrollView(
@@ -142,7 +143,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                   ),
                   const SizedBox(height: GoviSpacing.sm),
                   DropdownButtonFormField<String>(
-                    value: selectedRole,
+                    initialValue: selectedRole,
                     decoration: const InputDecoration(labelText: 'භූමිකාව (Role) *'),
                     items: const [
                       DropdownMenuItem(value: 'farmer', child: Text('ගොවි මහතා (Farmer)')),
@@ -176,25 +177,30 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
             ElevatedButton(
               onPressed: () async {
                 if (formKey.currentState?.validate() ?? false) {
+                  final fullName = nameCtrl.text.trim();
+                  final phone = phoneCtrl.text.trim();
+                  final email = emailCtrl.text.trim().isNotEmpty ? emailCtrl.text.trim() : null;
+                  final gn = gnCtrl.text.trim();
+                  final reason = reasonCtrl.text.trim().isNotEmpty ? reasonCtrl.text.trim() : 'Created by Admin';
                   Navigator.pop(ctx);
                   try {
                     await AdminApiService.createUser(
-                      fullName: nameCtrl.text.trim(),
+                      fullName: fullName,
                       role: selectedRole,
-                      phoneNumber: phoneCtrl.text.trim(),
-                      email: emailCtrl.text.trim().isNotEmpty ? emailCtrl.text.trim() : null,
-                      gnDivision: gnCtrl.text.trim(),
-                      reason: reasonCtrl.text.trim().isNotEmpty ? reasonCtrl.text.trim() : 'Created by Admin',
+                      phoneNumber: phone,
+                      email: email,
+                      gnDivision: gn,
+                      reason: reason,
                     );
                     if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         const SnackBar(content: Text('පරිශීලකයා සාර්ථකව එක් කරන ලදී.'), backgroundColor: GoviColors.success),
                       );
                       _loadUsers();
                     }
                   } catch (e) {
                     if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         SnackBar(content: Text('දෝෂය: ${e.toString()}'), backgroundColor: GoviColors.error),
                       );
                     }
@@ -206,7 +212,13 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           ],
         ),
       ),
-    );
+    ).whenComplete(() {
+      nameCtrl.dispose();
+      phoneCtrl.dispose();
+      emailCtrl.dispose();
+      gnCtrl.dispose();
+      reasonCtrl.dispose();
+    });
   }
 
   @override
@@ -219,7 +231,14 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('පරිශීලක කළමනාකරණය (User Management)', style: GoviTextStyles.heading1),
+              Expanded(
+                child: Text(
+                  'පරිශීලක කළමනාකරණය (User Management)',
+                  style: GoviTextStyles.heading1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: GoviSpacing.sm),
               ElevatedButton.icon(
                 icon: const Icon(Icons.person_add),
                 label: const Text('නව පරිශීලක (Add User)'),
@@ -384,9 +403,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                                             ? GoviColors.error.withOpacity(0.15)
                                             : GoviColors.primary.withOpacity(0.12),
                                         child: Icon(
-                                          user.role == 'owner'
+                                          (user.role == UserRole.owner || user.role == UserRole.both)
                                               ? Icons.precision_manufacturing
-                                              : (user.role == 'admin' ? Icons.admin_panel_settings : Icons.person),
+                                              : (user.role == UserRole.admin ? Icons.admin_panel_settings : Icons.person),
                                           color: isSuspended ? GoviColors.error : GoviColors.primary,
                                         ),
                                       ),
@@ -395,16 +414,16 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Row(
+                                            Wrap(
+                                              spacing: GoviSpacing.xs,
+                                              runSpacing: GoviSpacing.xxs,
+                                              crossAxisAlignment: WrapCrossAlignment.center,
                                               children: [
-                                                Expanded(
-                                                  child: Text(
-                                                    user.fullName,
-                                                    style: GoviTextStyles.heading2.copyWith(fontSize: 16),
-                                                  ),
+                                                Text(
+                                                  user.fullName,
+                                                  style: GoviTextStyles.heading2.copyWith(fontSize: 16),
                                                 ),
                                                 StatusChip(status: user.role.name),
-                                                const SizedBox(width: GoviSpacing.xs),
                                                 StatusChip(status: user.status),
                                               ],
                                             ),
@@ -417,7 +436,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: GoviSpacing.md),
-                                      if (user.role != 'admin')
+                                      if (user.role != UserRole.admin)
                                         OutlinedButton.icon(
                                           style: OutlinedButton.styleFrom(
                                             foregroundColor: isSuspended ? GoviColors.success : GoviColors.error,

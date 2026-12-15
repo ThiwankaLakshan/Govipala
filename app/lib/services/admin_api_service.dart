@@ -8,6 +8,7 @@ import '../models/machine.dart';
 
 class AdminApiService {
   static String? adminToken = 'dev_admin_admin@govipala.lk';
+  static http.Client client = http.Client();
 
   static Map<String, String> _headers() {
     final token = ApiService.authToken ?? adminToken;
@@ -20,7 +21,7 @@ class AdminApiService {
 
   /// Fetch dashboard stats
   static Future<AdminDashboardStats> fetchStats() async {
-    final response = await http.get(
+    final response = await client.get(
       Uri.parse('${ApiService.baseUrl}/admin/stats'),
       headers: _headers(),
     );
@@ -47,7 +48,7 @@ class AdminApiService {
     if (query != null && query.isNotEmpty) queryParams['q'] = query;
 
     final uri = Uri.parse('${ApiService.baseUrl}/admin/users').replace(queryParameters: queryParams);
-    final response = await http.get(uri, headers: _headers());
+    final response = await client.get(uri, headers: _headers());
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -64,7 +65,7 @@ class AdminApiService {
     required String status,
     required String reason,
   }) async {
-    final response = await http.patch(
+    final response = await client.patch(
       Uri.parse('${ApiService.baseUrl}/admin/users/$userId/status'),
       headers: _headers(),
       body: jsonEncode({
@@ -92,7 +93,7 @@ class AdminApiService {
     String preferredLang = 'si',
     String? reason,
   }) async {
-    final response = await http.post(
+    final response = await client.post(
       Uri.parse('${ApiService.baseUrl}/admin/users'),
       headers: _headers(),
       body: jsonEncode({
@@ -108,7 +109,10 @@ class AdminApiService {
 
     if (response.statusCode == 201) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      return UserModel.fromJson(data);
+      final userJson = (data['user'] is Map<String, dynamic>)
+          ? data['user'] as Map<String, dynamic>
+          : data;
+      return UserModel.fromJson(userJson);
     } else {
       final err = jsonDecode(response.body);
       throw Exception(err['message'] ?? 'Failed to create user');
@@ -127,7 +131,7 @@ class AdminApiService {
     if (query != null && query.isNotEmpty) queryParams['q'] = query;
 
     final uri = Uri.parse('${ApiService.baseUrl}/admin/machines').replace(queryParameters: queryParams);
-    final response = await http.get(uri, headers: _headers());
+    final response = await client.get(uri, headers: _headers());
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -143,7 +147,7 @@ class AdminApiService {
     String machineId, {
     required String reason,
   }) async {
-    final response = await http.delete(
+    final response = await client.delete(
       Uri.parse('${ApiService.baseUrl}/admin/machines/$machineId'),
       headers: _headers(),
       body: jsonEncode({'reason': reason}),
@@ -165,7 +169,7 @@ class AdminApiService {
     if (adminId != null && adminId.isNotEmpty) queryParams['admin_id'] = adminId;
 
     final uri = Uri.parse('${ApiService.baseUrl}/admin/audit-log').replace(queryParameters: queryParams);
-    final response = await http.get(uri, headers: _headers());
+    final response = await client.get(uri, headers: _headers());
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;

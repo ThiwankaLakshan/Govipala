@@ -67,16 +67,18 @@ class _AdminAuditLogScreenState extends State<AdminAuditLogScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('විගණන සටහන් (Admin Audit Log)', style: GoviTextStyles.heading1),
-                  const SizedBox(height: GoviSpacing.xxs),
-                  Text(
-                    'පරිපාලකවරුන් විසින් සිදුකළ සියලුම වෙනස්කම් (Read-Only Log)',
-                    style: GoviTextStyles.caption.copyWith(color: GoviColors.textSecondary),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('විගණන සටහන් (Admin Audit Log)', style: GoviTextStyles.heading1),
+                    const SizedBox(height: GoviSpacing.xxs),
+                    Text(
+                      'පරිපාලකවරුන් විසින් සිදුකළ සියලුම වෙනස්කම් (Read-Only Log)',
+                      style: GoviTextStyles.caption.copyWith(color: GoviColors.textSecondary),
+                    ),
+                  ],
+                ),
               ),
               IconButton(
                 tooltip: 'නැවුම් කරන්න',

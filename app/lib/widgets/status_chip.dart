@@ -71,6 +71,49 @@ class StatusChip extends StatelessWidget {
           icon: Icons.cancel_outlined,
           color: GoviColors.danger,
         );
+      case 'active':
+        return _StatusConfig(
+          label: 'සක්‍රීය (Active)',
+          icon: Icons.check_circle_outline_rounded,
+          color: GoviColors.success,
+        );
+      case 'inactive':
+        return _StatusConfig(
+          label: 'අක්‍රීය (Inactive)',
+          icon: Icons.pause_circle_outline_rounded,
+          color: GoviColors.textSecondary,
+        );
+      case 'suspended':
+      case 'deleted':
+        return _StatusConfig(
+          label: 'අත්හිටවූ (Suspended)',
+          icon: Icons.block_rounded,
+          color: GoviColors.danger,
+        );
+      case 'farmer':
+        return _StatusConfig(
+          label: 'ගොවි (Farmer)',
+          icon: Icons.agriculture_outlined,
+          color: GoviColors.primary,
+        );
+      case 'owner':
+        return _StatusConfig(
+          label: 'හිමිකරු (Owner)',
+          icon: Icons.precision_manufacturing_outlined,
+          color: GoviColors.accentDark,
+        );
+      case 'both':
+        return _StatusConfig(
+          label: 'දෙපාර්ශවයම (Both)',
+          icon: Icons.swap_horiz_rounded,
+          color: GoviColors.info,
+        );
+      case 'admin':
+        return _StatusConfig(
+          label: 'පරිපාලක (Admin)',
+          icon: Icons.admin_panel_settings_outlined,
+          color: GoviColors.primaryDark,
+        );
       default:
         return _StatusConfig(
           label: status,

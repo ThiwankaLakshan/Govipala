@@ -536,10 +536,13 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      'නිරූපණ ගිණුම (${config['labelSi']}): ',
+                      'නිරූපණ ගිණුම (${config['labelSi']}):',
                       style: GoviTextStyles.caption.copyWith(
                         fontWeight: FontWeight.bold,
                         color: GoviColors.primaryDark,

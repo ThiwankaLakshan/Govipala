@@ -109,22 +109,28 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout>
         ),
         actions: [
           if (widget.onSwitchToMobileApp != null)
-            TextButton.icon(
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
-                backgroundColor: Colors.white.withOpacity(0.15),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              icon: const Icon(Icons.phone_android, size: 16),
-              label: Text(
-                isCompact ? 'මොබයිල්' : 'මොබයිල් දැක්ම (Mobile App)',
-                style: const TextStyle(fontSize: 12),
-              ),
-              onPressed: widget.onSwitchToMobileApp,
-            ),
+            isCompact
+                ? IconButton(
+                    tooltip: 'මොබයිල් දැක්ම (Mobile App)',
+                    icon: const Icon(Icons.phone_android, color: Colors.white),
+                    onPressed: widget.onSwitchToMobileApp,
+                  )
+                : TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.white.withOpacity(0.15),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    icon: const Icon(Icons.phone_android, size: 16),
+                    label: const Text(
+                      'මොබයිල් දැක්ම (Mobile App)',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    onPressed: widget.onSwitchToMobileApp,
+                  ),
           // Reserved space for the floating Logout/Online pill on the top right
-          const SizedBox(width: 180),
+          SizedBox(width: isCompact ? 196 : 220),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),

@@ -20,8 +20,39 @@ app.use(
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
-// Health check
+// Health check & API index
+const apiInfoPayload = () => ({
+  status: 'ok',
+  service: 'govipala-api',
+  version: 'v1',
+  timestamp: new Date().toISOString(),
+  endpoints: [
+    '/health',
+    '/api/v1/health',
+    '/api/v1/auth',
+    '/api/v1/users',
+    '/api/v1/locations',
+    '/api/v1/machines',
+    '/api/v1/availability',
+    '/api/v1/bookings',
+    '/api/v1/admin',
+    '/api/v1/notifications',
+  ],
+});
+
+app.get('/', (_req, res) => {
+  res.status(200).json(apiInfoPayload());
+});
+
 app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok', service: 'govipala-api', timestamp: new Date().toISOString() });
+});
+
+app.get('/api/v1', (_req, res) => {
+  res.status(200).json(apiInfoPayload());
+});
+
+app.get('/api/v1/health', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'govipala-api', timestamp: new Date().toISOString() });
 });
 

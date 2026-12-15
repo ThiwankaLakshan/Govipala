@@ -26,6 +26,9 @@ class GoviButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (variant == GoviButtonVariant.outlined) {
       return OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(GoviSpacing.buttonHeight),
+        ),
         onPressed: isLoading ? null : onPressed,
         child: _buildChild(GoviColors.primary),
       );
@@ -38,6 +41,7 @@ class GoviButton extends StatelessWidget {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: bgColor,
+        minimumSize: const Size.fromHeight(GoviSpacing.buttonHeight),
       ),
       onPressed: isLoading ? null : onPressed,
       child: _buildChild(Colors.white),
