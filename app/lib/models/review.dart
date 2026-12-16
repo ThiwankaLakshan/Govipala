@@ -1,3 +1,5 @@
+import 'json_helpers.dart';
+
 class ReviewModel {
   final String id;
   final String bookingId;
@@ -31,7 +33,7 @@ class ReviewModel {
       reviewerName: json['reviewer_name'] as String?,
       revieweeId: json['reviewee_id'] as String? ?? '',
       machineId: json['machine_id'] as String?,
-      rating: json['rating'] as int? ?? 5,
+      rating: parseInt(json['rating'], fallback: 5),
       comment: json['comment'] as String?,
       isHidden: json['is_hidden'] as bool? ?? false,
       createdAt: json['created_at'] != null
@@ -70,8 +72,8 @@ class ReviewsListResponse {
   factory ReviewsListResponse.fromJson(Map<String, dynamic> json) {
     final rawReviews = json['reviews'] as List<dynamic>? ?? [];
     return ReviewsListResponse(
-      averageRating: json['average_rating'] != null ? (json['average_rating'] as num).toDouble() : 0.0,
-      reviewCount: json['review_count'] as int? ?? rawReviews.length,
+      averageRating: parseDouble(json['average_rating']),
+      reviewCount: parseInt(json['review_count'], fallback: rawReviews.length),
       reviews: rawReviews.map((r) => ReviewModel.fromJson(r as Map<String, dynamic>)).toList(),
     );
   }

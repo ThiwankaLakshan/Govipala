@@ -388,4 +388,52 @@ void main() {
       expect(UserRole.values, contains(UserRole.both));
     });
   });
+
+  group('PostgreSQL String Numeric & Date Parsing Tests', () {
+    test('BookingModel, AvailabilitySlotModel, and ReviewsListResponse parse Postgres strings safely', () {
+      final booking = BookingModel.fromJson({
+        'id': 'b-pg-1',
+        'slot_id': 's-pg-1',
+        'farmer_id': 'f-pg-1',
+        'status': 'requested',
+        'requested_at': '2026-12-16T05:00:36.535Z',
+        'rate_amount': '3500.00',
+        'rate_unit': 'hour',
+        'slot_date': '2026-12-16T00:00:00.000Z',
+        'start_time': '07:00:00',
+        'end_time': '12:00:00',
+      });
+      expect(booking.rateAmount, 3500.0);
+      expect(booking.slotDate, '2026-12-16');
+      expect(booking.formattedRate, contains('රු. 3500'));
+
+      final slot = AvailabilitySlotModel.fromJson({
+        'id': 's-pg-1',
+        'machine_id': 'm-pg-1',
+        'slot_date': '2026-12-16T00:00:00.000Z',
+        'start_time': '07:00:00',
+        'end_time': '12:00:00',
+        'status': 'open',
+      });
+      expect(slot.slotDate, '2026-12-16');
+
+      final reviewsResp = ReviewsListResponse.fromJson({
+        'average_rating': '4.80',
+        'review_count': '7',
+        'reviews': [
+          {
+            'id': 'r-pg-1',
+            'booking_id': 'b-pg-1',
+            'reviewer_id': 'f-pg-1',
+            'reviewee_id': 'o-pg-1',
+            'rating': '5',
+            'created_at': '2026-12-16T05:00:36.535Z',
+          },
+        ],
+      });
+      expect(reviewsResp.averageRating, 4.8);
+      expect(reviewsResp.reviewCount, 7);
+      expect(reviewsResp.reviews.first.rating, 5);
+    });
+  });
 }

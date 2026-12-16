@@ -1,3 +1,5 @@
+import 'json_helpers.dart';
+
 class AvailabilitySlotModel {
   final String id;
   final String machineId;
@@ -55,7 +57,7 @@ class AvailabilitySlotModel {
     return AvailabilitySlotModel(
       id: json['id'] as String? ?? '',
       machineId: json['machine_id'] as String? ?? '',
-      slotDate: json['slot_date'] as String? ?? '',
+      slotDate: parseDateOnly(json['slot_date']),
       startTime: json['start_time'] as String? ?? '',
       endTime: json['end_time'] as String? ?? '',
       status: json['status'] as String? ?? 'open',

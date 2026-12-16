@@ -1,3 +1,5 @@
+import 'json_helpers.dart';
+
 class BookingModel {
   final String id;
   final String slotId;
@@ -136,9 +138,9 @@ class BookingModel {
       machineModel: json['machine_model'] as String?,
       machineType: json['machine_type'] as String?,
       driveType: json['drive_type'] as String?,
-      rateAmount: json['rate_amount'] != null ? (json['rate_amount'] as num).toDouble() : null,
+      rateAmount: parseNullableDouble(json['rate_amount']),
       rateUnit: json['rate_unit'] as String?,
-      slotDate: json['slot_date'] as String?,
+      slotDate: parseNullableDateOnly(json['slot_date']),
       startTime: json['start_time'] as String?,
       endTime: json['end_time'] as String?,
     );

@@ -1,3 +1,5 @@
+import 'json_helpers.dart';
+
 enum MachineType {
   fourWheelTractor('four_wheel_tractor', 'හතර රෝද ට්‍රැක්ටර්', '4-Wheel Tractor'),
   twoWheelTractor('two_wheel_tractor', 'අත් ට්‍රැක්ටර්', '2-Wheel Hand Tractor'),
@@ -107,9 +109,7 @@ class MachineModel {
       brand: json['brand'] as String,
       driveType: DriveType.fromValue(json['drive_type'] as String?),
       modelName: json['model_name'] as String?,
-      rateAmount: (json['rate_amount'] is num)
-          ? (json['rate_amount'] as num).toDouble()
-          : double.tryParse(json['rate_amount'].toString()) ?? 0.0,
+      rateAmount: parseDouble(json['rate_amount']),
       rateUnit: RateUnit.fromValue(json['rate_unit'] as String),
       photoUrl: json['photo_url'] as String?,
       serviceGnDivisions: json['service_gn_divisions'] != null
@@ -122,12 +122,8 @@ class MachineModel {
       ownerName: json['owner_name'] as String?,
       ownerPhone: json['owner_phone'] as String?,
       ownerGnDivision: json['owner_gn_division'] as String?,
-      averageRating: json['average_rating'] != null
-          ? (json['average_rating'] is num
-              ? (json['average_rating'] as num).toDouble()
-              : double.tryParse(json['average_rating'].toString()) ?? 0.0)
-          : 0.0,
-      reviewCount: json['review_count'] as int? ?? 0,
+      averageRating: parseDouble(json['average_rating']),
+      reviewCount: parseInt(json['review_count']),
     );
   }
 

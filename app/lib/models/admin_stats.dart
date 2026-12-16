@@ -1,3 +1,5 @@
+import 'json_helpers.dart';
+
 class UserStats {
   final int totalUsers;
   final int farmers;
@@ -19,13 +21,13 @@ class UserStats {
 
   factory UserStats.fromJson(Map<String, dynamic> json) {
     return UserStats(
-      totalUsers: json['total_users'] as int? ?? 0,
-      farmers: json['farmers'] as int? ?? 0,
-      owners: json['owners'] as int? ?? 0,
-      bothRoles: json['both_roles'] as int? ?? 0,
-      admins: json['admins'] as int? ?? 0,
-      activeUsers: json['active_users'] as int? ?? 0,
-      suspendedUsers: json['suspended_users'] as int? ?? 0,
+      totalUsers: parseInt(json['total_users']),
+      farmers: parseInt(json['farmers']),
+      owners: parseInt(json['owners']),
+      bothRoles: parseInt(json['both_roles']),
+      admins: parseInt(json['admins']),
+      activeUsers: parseInt(json['active_users']),
+      suspendedUsers: parseInt(json['suspended_users']),
     );
   }
 }
@@ -43,9 +45,9 @@ class MachineStats {
 
   factory MachineStats.fromJson(Map<String, dynamic> json) {
     return MachineStats(
-      totalMachines: json['total_machines'] as int? ?? 0,
-      activeMachines: json['active_machines'] as int? ?? 0,
-      inactiveMachines: json['inactive_machines'] as int? ?? 0,
+      totalMachines: parseInt(json['total_machines']),
+      activeMachines: parseInt(json['active_machines']),
+      inactiveMachines: parseInt(json['inactive_machines']),
     );
   }
 }
@@ -71,13 +73,13 @@ class BookingStats {
 
   factory BookingStats.fromJson(Map<String, dynamic> json) {
     return BookingStats(
-      totalBookings: json['total_bookings'] as int? ?? 0,
-      pendingBookings: json['pending_bookings'] as int? ?? 0,
-      confirmedBookings: json['confirmed_bookings'] as int? ?? 0,
-      inProgressBookings: json['in_progress_bookings'] as int? ?? 0,
-      completedBookings: json['completed_bookings'] as int? ?? 0,
-      cancelledBookings: json['cancelled_bookings'] as int? ?? 0,
-      bookingsToday: json['bookings_today'] as int? ?? 0,
+      totalBookings: parseInt(json['total_bookings']),
+      pendingBookings: parseInt(json['pending_bookings']),
+      confirmedBookings: parseInt(json['confirmed_bookings']),
+      inProgressBookings: parseInt(json['in_progress_bookings']),
+      completedBookings: parseInt(json['completed_bookings']),
+      cancelledBookings: parseInt(json['cancelled_bookings']),
+      bookingsToday: parseInt(json['bookings_today']),
     );
   }
 }
