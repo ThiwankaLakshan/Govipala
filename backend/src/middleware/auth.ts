@@ -43,10 +43,24 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
 
     // Look up user in PostgreSQL
     try {
-      const userResult = await query<UserRecord>(
+      let userResult = await query<UserRecord>(
         'SELECT * FROM users WHERE firebase_uid = $1',
         [decoded.uid]
       );
+
+      // Map dev/demo tokens cleanly to seeded PostgreSQL users when dev auth is active
+      if (userResult.rows.length === 0 && (token.startsWith('dev_') || decoded.email || decoded.phone_number)) {
+        if (token === 'dev_admin' || token.startsWith('dev_admin_') || decoded.email === 'admin@govipala.lk') {
+          userResult = await query<UserRecord>(
+            "SELECT * FROM users WHERE email = 'admin@govipala.lk' OR role = 'admin' ORDER BY created_at ASC LIMIT 1"
+          );
+        } else if (decoded.phone_number || decoded.email) {
+          userResult = await query<UserRecord>(
+            'SELECT * FROM users WHERE ($1::text IS NOT NULL AND phone_number = $1) OR ($2::text IS NOT NULL AND email = $2) LIMIT 1',
+            [decoded.phone_number || null, decoded.email || null]
+          );
+        }
+      }
 
       if (userResult.rows.length > 0) {
         const user = userResult.rows[0];

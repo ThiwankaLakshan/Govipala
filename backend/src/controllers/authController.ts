@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { randomUUID } from 'crypto';
 import { z } from 'zod';
 import { devUsers } from '../models/userStore';
 import { UserRecord } from '../middleware/auth';
@@ -96,7 +97,19 @@ export async function login(req: Request, res: Response): Promise<void> {
 
   // 1. Admin login
   if (role === 'admin') {
-    const adminUser = devUsers.find((u) => u.role === 'admin') || {
+    let adminUser: UserRecord | undefined;
+    try {
+      const dbAdmin = await query<UserRecord>(
+        "SELECT * FROM users WHERE role = 'admin' AND status = 'active' ORDER BY created_at ASC LIMIT 1"
+      );
+      adminUser = dbAdmin.rows[0];
+    } catch (err: any) {
+      if (!isDbConnectionError(err)) {
+        console.warn('DB admin lookup warning:', err);
+      }
+    }
+
+    adminUser = adminUser || devUsers.find((u) => u.role === 'admin') || {
       id: '99999999-0000-0000-0000-000000000001',
       firebase_uid: 'uid_admin_001',
       phone_number: '+94770000000',
@@ -119,7 +132,27 @@ export async function login(req: Request, res: Response): Promise<void> {
   }
 
   // 2. Farmer or Owner login
-  let user: UserRecord | undefined = devUsers.find(
+  let user: UserRecord | undefined;
+  try {
+    const dbMatch = await query<UserRecord>(
+      "SELECT * FROM users WHERE (phone_number = $1 OR phone_number = $2) AND (role = $3 OR role = 'both') LIMIT 1",
+      [formattedPhone, identifier, role]
+    );
+    user = dbMatch.rows[0];
+    if (!user) {
+      const dbRoleMatch = await query<UserRecord>(
+        "SELECT * FROM users WHERE (role = $1 OR role = 'both') AND status = 'active' ORDER BY created_at ASC LIMIT 1",
+        [role]
+      );
+      user = dbRoleMatch.rows[0];
+    }
+  } catch (err: any) {
+    if (!isDbConnectionError(err)) {
+      console.warn('DB user login lookup warning:', err);
+    }
+  }
+
+  user = user || devUsers.find(
     (u) => (u.phone_number === formattedPhone || u.phone_number === identifier) &&
            (u.role === role || u.role === 'both')
   );
@@ -176,8 +209,18 @@ export async function directRegister(req: Request, res: Response): Promise<void>
     ? `+${cleanNumber}`
     : `+94${cleanNumber.replace(/^0/, '')}`;
 
-  // Check if phone already registered in devUsers
-  const existing = devUsers.find((u) => u.phone_number === formattedPhone);
+  // Check if phone already registered in PostgreSQL or devUsers
+  let dbExisting = false;
+  try {
+    const existingRes = await query('SELECT id FROM users WHERE phone_number = $1 LIMIT 1', [formattedPhone]);
+    dbExisting = existingRes.rows.length > 0;
+  } catch (err: any) {
+    if (!isDbConnectionError(err)) {
+      console.warn('DB duplicate check warning:', err);
+    }
+  }
+
+  const existing = dbExisting || devUsers.some((u) => u.phone_number === formattedPhone);
   if (existing) {
     res.status(409).json({
       error: 'user_already_exists',
@@ -187,8 +230,8 @@ export async function directRegister(req: Request, res: Response): Promise<void>
   }
 
   const newUser: UserRecord = {
-    id: `dev-user-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-    firebase_uid: `uid_${role}_${Date.now()}`,
+    id: randomUUID(),
+    firebase_uid: `uid_${role}_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
     phone_number: formattedPhone,
     email: null,
     full_name,

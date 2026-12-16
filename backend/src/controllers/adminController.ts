@@ -63,7 +63,7 @@ export async function getAdminStats(_req: Request, res: Response): Promise<void>
     const bookingStatsSql = `
       SELECT 
         COUNT(*)::int AS total_bookings,
-        COUNT(*) FILTER (WHERE status = 'pending')::int AS pending_bookings,
+        COUNT(*) FILTER (WHERE status IN ('pending', 'requested'))::int AS pending_bookings,
         COUNT(*) FILTER (WHERE status = 'confirmed')::int AS confirmed_bookings,
         COUNT(*) FILTER (WHERE status = 'in_progress')::int AS in_progress_bookings,
         COUNT(*) FILTER (WHERE status = 'completed')::int AS completed_bookings,

@@ -4,7 +4,11 @@ dotenv.config();
 export const config = {
   port: parseInt(process.env.PORT || '3000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
-  databaseUrl: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/govipala',
+  databaseUrl:
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    'postgresql://postgres:postgres@localhost:5432/govipala',
   
   firebase: {
     projectId: process.env.FIREBASE_PROJECT_ID || 'govipala-pilot',

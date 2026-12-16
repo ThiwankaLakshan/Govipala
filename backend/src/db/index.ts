@@ -1,10 +1,17 @@
 import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { config } from '../config';
 
+const useSsl =
+  config.nodeEnv === 'production' ||
+  config.databaseUrl.includes('supabase.co') ||
+  config.databaseUrl.includes('supabase.com') ||
+  config.databaseUrl.includes('sslmode=require');
+
 export const pool = new Pool({
   connectionString: config.databaseUrl,
-  ssl: config.nodeEnv === 'production' ? { rejectUnauthorized: false } : false,
-  connectionTimeoutMillis: 3000,
+  ssl: useSsl ? { rejectUnauthorized: false } : false,
+  max: 10,
+  connectionTimeoutMillis: 5000,
 });
 
 pool.on('error', (err) => {
