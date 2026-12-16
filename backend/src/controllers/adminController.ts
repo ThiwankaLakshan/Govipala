@@ -68,7 +68,7 @@ export async function getAdminStats(_req: Request, res: Response): Promise<void>
         COUNT(*) FILTER (WHERE status = 'in_progress')::int AS in_progress_bookings,
         COUNT(*) FILTER (WHERE status = 'completed')::int AS completed_bookings,
         COUNT(*) FILTER (WHERE status = 'cancelled')::int AS cancelled_bookings,
-        COUNT(*) FILTER (WHERE DATE(created_at) = CURRENT_DATE)::int AS bookings_today
+        COUNT(*) FILTER (WHERE DATE(requested_at) = CURRENT_DATE)::int AS bookings_today
       FROM bookings
     `;
 
@@ -203,7 +203,12 @@ export async function getAdminUserById(req: Request, res: Response): Promise<voi
     const user = userRes.rows[0];
     const machinesRes = await query('SELECT * FROM machines WHERE owner_id = $1 ORDER BY created_at DESC', [id]);
     const bookingsRes = await query(
-      'SELECT * FROM bookings WHERE farmer_id = $1 OR machine_id IN (SELECT id FROM machines WHERE owner_id = $1) ORDER BY created_at DESC',
+      `SELECT b.*
+       FROM bookings b
+       JOIN availability_slots s ON b.slot_id = s.id
+       JOIN machines m ON s.machine_id = m.id
+       WHERE b.farmer_id = $1 OR m.owner_id = $1
+       ORDER BY b.requested_at DESC`,
       [id]
     );
 
