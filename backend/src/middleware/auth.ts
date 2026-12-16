@@ -62,11 +62,12 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
         req.user = user;
       }
     } catch (dbErr: any) {
-      if (
-        dbErr.code === 'ECONNREFUSED' ||
-        dbErr.message?.includes('connect ECONNREFUSED') ||
-        (dbErr.errors && dbErr.errors.some((e: any) => e.code === 'ECONNREFUSED'))
-      ) {
+      const connCodes = ['ECONNREFUSED', 'ENOTFOUND', 'ETIMEDOUT', 'EAI_AGAIN', 'ECONNRESET'];
+      const isConnErr =
+        connCodes.includes(dbErr.code) ||
+        connCodes.some((c) => dbErr.message?.includes(c)) ||
+        (dbErr.errors && dbErr.errors.some((e: any) => connCodes.includes(e.code)));
+      if (isConnErr) {
         // Fallback mock active user for local dev/testing without active PostgreSQL
         const match = devUsers.find(
           (u) =>

@@ -15,6 +15,7 @@ export const app = express();
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: false,
   })
 );
 app.use(cors({ origin: true, credentials: true }));
@@ -82,3 +83,5 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
     message: 'An unexpected error occurred.',
   });
 });
+
+export default app;

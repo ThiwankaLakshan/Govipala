@@ -4,6 +4,7 @@ import { config } from '../config';
 export const pool = new Pool({
   connectionString: config.databaseUrl,
   ssl: config.nodeEnv === 'production' ? { rejectUnauthorized: false } : false,
+  connectionTimeoutMillis: 3000,
 });
 
 pool.on('error', (err) => {
