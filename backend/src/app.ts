@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import path from 'path';
+import fs from 'fs';
 import userRoutes from './routes/userRoutes';
 import locationRoutes from './routes/locationRoutes';
 import machineRoutes from './routes/machineRoutes';
@@ -20,6 +22,10 @@ app.use(
 );
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
+
+const publicDir = path.resolve(__dirname, '../../public');
+const indexHtmlPath = path.join(publicDir, 'index.html');
+const hasWebBuild = fs.existsSync(indexHtmlPath);
 
 // Health check & API index
 const apiInfoPayload = () => ({
@@ -41,9 +47,11 @@ const apiInfoPayload = () => ({
   ],
 });
 
-app.get('/', (_req, res) => {
-  res.status(200).json(apiInfoPayload());
-});
+if (!hasWebBuild) {
+  app.get('/', (_req, res) => {
+    res.status(200).json(apiInfoPayload());
+  });
+}
 
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'govipala-api', timestamp: new Date().toISOString() });
@@ -66,6 +74,27 @@ app.use('/api/v1/bookings', bookingRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/auth', authRoutes);
+
+if (hasWebBuild) {
+  app.use(
+    express.static(publicDir, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('index.html') || filePath.endsWith('flutter_bootstrap.js')) {
+          res.setHeader('Cache-Control', 'no-cache');
+        }
+      },
+    })
+  );
+
+  app.get('/favicon.ico', (_req, res) => {
+    res.status(204).end();
+  });
+
+  app.get(/^\/(?!api(?:\/|$)|health$).*/, (_req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(indexHtmlPath);
+  });
+}
 
 // Fallback 404 handler
 app.use((_req, res) => {
