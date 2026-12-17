@@ -8,8 +8,13 @@ import '../../widgets/govi_button.dart';
 
 class AddAvailabilityScreen extends StatefulWidget {
   final String? preselectedMachineId;
+  final List<MachineModel>? ownerMachines;
 
-  const AddAvailabilityScreen({super.key, this.preselectedMachineId});
+  const AddAvailabilityScreen({
+    super.key,
+    this.preselectedMachineId,
+    this.ownerMachines,
+  });
 
   @override
   State<AddAvailabilityScreen> createState() => _AddAvailabilityScreenState();
@@ -25,19 +30,47 @@ class _AddAvailabilityScreenState extends State<AddAvailabilityScreen> {
   bool _isLoading = true;
   bool _isSubmitting = false;
 
+  String? _resolveSelectedMachineId(List<MachineModel> list) {
+    if (list.isEmpty) return null;
+    if (widget.preselectedMachineId != null &&
+        list.any((m) => m.id == widget.preselectedMachineId)) {
+      return widget.preselectedMachineId;
+    }
+    return list.first.id;
+  }
+
   @override
   void initState() {
     super.initState();
-    _loadMachines();
+    if (widget.ownerMachines != null) {
+      _machines = List<MachineModel>.from(widget.ownerMachines!);
+      _selectedMachineId = _resolveSelectedMachineId(_machines);
+      _isLoading = false;
+    } else {
+      _loadMachines();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AddAvailabilityScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.ownerMachines != null && widget.ownerMachines != oldWidget.ownerMachines) {
+      _machines = List<MachineModel>.from(widget.ownerMachines!);
+      _selectedMachineId = _resolveSelectedMachineId(_machines);
+      _isLoading = false;
+    }
   }
 
   Future<void> _loadMachines() async {
     try {
-      final list = await ApiService.fetchMachines();
+      final user = await ApiService.getMe();
+      final list = user == null
+          ? <MachineModel>[]
+          : await ApiService.fetchMachines(ownerId: user.id);
       if (mounted) {
         setState(() {
           _machines = list;
-          _selectedMachineId = widget.preselectedMachineId ?? (list.isNotEmpty ? list.first.id : null);
+          _selectedMachineId = _resolveSelectedMachineId(list);
           _isLoading = false;
         });
       }
@@ -127,19 +160,34 @@ class _AddAvailabilityScreenState extends State<AddAvailabilityScreen> {
                 children: [
                   const Text('යන්ත්‍රය තෝරන්න (Select Machine)', style: GoviTextStyles.sectionTitle),
                   const SizedBox(height: GoviSpacing.xs),
-                  DropdownButtonFormField<String>(
-                    value: _selectedMachineId,
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.precision_manufacturing_rounded, color: GoviColors.primary),
+                  if (_machines.isEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(GoviSpacing.md),
+                      decoration: BoxDecoration(
+                        color: GoviColors.surface,
+                        borderRadius: BorderRadius.circular(GoviSpacing.buttonRadius),
+                        border: Border.all(color: GoviColors.border),
+                      ),
+                      child: Text(
+                        'ඔබගේ ගිණුමට යන්ත්‍ර කිසිවක් ලියාපදිංචි කර නැත. පළමුව යන්ත්‍රයක් එක් කරන්න. (No machines registered under your account.)',
+                        style: GoviTextStyles.caption.copyWith(color: GoviColors.danger),
+                      ),
+                    )
+                  else
+                    DropdownButtonFormField<String>(
+                      initialValue: _selectedMachineId,
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(Icons.precision_manufacturing_rounded, color: GoviColors.primary),
+                      ),
+                      items: _machines.map((m) {
+                        return DropdownMenuItem(
+                          value: m.id,
+                          child: Text('${m.brand} ${m.modelName ?? ""} (${m.machineTypeSinhala})'),
+                        );
+                      }).toList(),
+                      onChanged: (val) => setState(() => _selectedMachineId = val),
                     ),
-                    items: _machines.map((m) {
-                      return DropdownMenuItem(
-                        value: m.id,
-                        child: Text('${m.brand} ${m.modelName ?? ""} (${m.machineTypeSinhala})'),
-                      );
-                    }).toList(),
-                    onChanged: (val) => setState(() => _selectedMachineId = val),
-                  ),
 
                   const SizedBox(height: GoviSpacing.lg),
 
@@ -212,7 +260,7 @@ class _AddAvailabilityScreenState extends State<AddAvailabilityScreen> {
                     label: _isSubmitting ? 'සුරකිමින්...' : 'වේලාවන් සුරකින්න (Publish Slots)',
                     icon: Icons.check_circle_outline_rounded,
                     isLoading: _isSubmitting,
-                    onPressed: _submitSlots,
+                    onPressed: _machines.isEmpty ? null : _submitSlots,
                   ),
                 ],
               ),

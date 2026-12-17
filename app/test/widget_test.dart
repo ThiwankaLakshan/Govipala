@@ -4,8 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:govipala/main.dart';
+import 'package:govipala/models/machine.dart';
 import 'package:govipala/screens/admin/admin_panel_layout.dart';
 import 'package:govipala/screens/app_shell.dart';
+import 'package:govipala/screens/owner/add_availability_screen.dart';
 import 'package:govipala/services/admin_api_service.dart';
 import 'package:govipala/theme/app_theme.dart';
 import 'package:govipala/widgets/govi_button.dart';
@@ -256,5 +258,42 @@ void main() {
 
     expect(find.text('පරිපාලක (Admin)'), findsOneWidget);
     expect(find.text('නැවත උත්සාහ කරන්න (Retry)', skipOffstage: false), findsNWidgets(4));
+  });
+
+  testWidgets('AddAvailabilityScreen shows only passed owner machines and handles empty list',
+      (WidgetTester tester) async {
+    final ownerMachine = MachineModel(
+      id: 'owner-m1',
+      ownerId: 'owner-1',
+      machineType: MachineType.fourWheelTractor,
+      brand: 'Massey Ferguson',
+      driveType: DriveType.fourWheel,
+      modelName: '240 Di',
+      rateAmount: 3500,
+      rateUnit: RateUnit.hour,
+      serviceGnDivisions: const ['Padaviya Town'],
+      isActive: true,
+      createdAt: DateTime(2026, 11, 20),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: GoviTheme.lightTheme,
+        home: AddAvailabilityScreen(ownerMachines: [ownerMachine]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Massey Ferguson 240 Di'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: GoviTheme.lightTheme,
+        home: const AddAvailabilityScreen(ownerMachines: []),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('No machines registered under your account'), findsOneWidget);
   });
 }

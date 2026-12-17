@@ -41,12 +41,13 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
     });
 
     try {
-      // In dev mode without logged in ownerId, fetch all or current user's machines
       final user = await ApiService.getMe();
-      final list = await ApiService.fetchMachines(
-        ownerId: user?.id,
-        isActive: null, // show both active and inactive to the owner
-      );
+      final list = user == null
+          ? <MachineModel>[]
+          : await ApiService.fetchMachines(
+              ownerId: user.id,
+              isActive: null, // show both active and inactive to the owner
+            );
       int pending = 0;
       try {
         final bookings = await ApiService.fetchMyBookings(asRole: 'owner');
@@ -241,7 +242,11 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                 icon: Icons.calendar_month_rounded,
                 onPressed: () async {
                   final result = await Navigator.of(context).push<bool>(
-                    MaterialPageRoute(builder: (_) => const AddAvailabilityScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => AddAvailabilityScreen(
+                        ownerMachines: _isLoading ? null : _machines,
+                      ),
+                    ),
                   );
                   if (result == true) {
                     _loadMyMachines();
