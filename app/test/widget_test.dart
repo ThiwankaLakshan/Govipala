@@ -9,6 +9,7 @@ import 'package:govipala/models/machine.dart';
 import 'package:govipala/screens/admin/admin_panel_layout.dart';
 import 'package:govipala/screens/app_shell.dart';
 import 'package:govipala/screens/owner/add_availability_screen.dart';
+import 'package:govipala/screens/owner/add_edit_machine_screen.dart';
 import 'package:govipala/services/admin_api_service.dart';
 import 'package:govipala/theme/app_theme.dart';
 import 'package:govipala/widgets/govi_button.dart';
@@ -342,5 +343,34 @@ void main() {
     expect(find.byType(DatePickerDialog), findsOneWidget);
     await tester.tap(find.byType(TextButton).first);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('AddEditMachineScreen renders Section 8 time slots alongside brand and model',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: GoviTheme.lightTheme,
+        locale: const Locale('si'),
+        supportedLocales: const [Locale('si'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const AddEditMachineScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2. වෙළඳ නාමය (Brand):'), findsOneWidget);
+    expect(find.text('4. මෝඩලය (Model Name - Optional):'), findsOneWidget);
+    expect(find.text('8. ලබාගත හැකි වේලාවන් (Available Time Slots):'), findsOneWidget);
+    expect(find.text('උදෑසන වාරය (Morning)'), findsOneWidget);
+    expect(find.text('වෙනත් වේලාවක් (Custom Time)'), findsOneWidget);
   });
 }
