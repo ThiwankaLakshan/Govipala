@@ -196,7 +196,13 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                               children: const [
                                 Icon(Icons.hourglass_bottom_rounded, color: GoviColors.accent, size: 20.0),
                                 SizedBox(width: GoviSpacing.xs),
-                                Text('ඉල්ලීම් (Requests)', style: GoviTextStyles.caption),
+                                Expanded(
+                                  child: Text(
+                                    'ඉල්ලීම් (Requests)',
+                                    style: GoviTextStyles.caption,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: GoviSpacing.xs),
@@ -220,7 +226,13 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                             children: const [
                               Icon(Icons.agriculture_rounded, color: GoviColors.primary, size: 20.0),
                               SizedBox(width: GoviSpacing.xs),
-                              Text('යන්ත්‍ර (Machines)', style: GoviTextStyles.caption),
+                              Expanded(
+                                child: Text(
+                                  'යන්ත්‍ර (Machines)',
+                                  style: GoviTextStyles.caption,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: GoviSpacing.xs),
@@ -259,7 +271,13 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('මගේ යන්ත්‍ර (My Machines)', style: GoviTextStyles.sectionTitle),
+                  const Expanded(
+                    child: Text(
+                      'මගේ යන්ත්‍ර (My Machines)',
+                      style: GoviTextStyles.sectionTitle,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   TextButton.icon(
                     onPressed: _openAddMachine,
                     icon: const Icon(Icons.add, color: GoviColors.primary),
@@ -300,19 +318,49 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                            padding: const EdgeInsets.all(4),
+                            icon: const Icon(Icons.more_time_rounded, color: GoviColors.primary, size: 20),
+                            tooltip: 'වේලාවක් එක්කරන්න (Add Time Slot)',
+                            onPressed: () async {
+                              final result = await Navigator.of(context).push<bool>(
+                                MaterialPageRoute(
+                                  builder: (_) => AddAvailabilityScreen(
+                                    preselectedMachineId: machine.id,
+                                    ownerMachines: _machines,
+                                  ),
+                                ),
+                              );
+                              if (result == true) {
+                                _loadMyMachines();
+                              }
+                            },
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                            padding: const EdgeInsets.all(4),
                             icon: Icon(
                               machine.isActive ? Icons.check_circle : Icons.pause_circle_outline,
                               color: machine.isActive ? GoviColors.primary : GoviColors.textSecondary,
+                              size: 20,
                             ),
                             tooltip: machine.isActive ? 'සක්‍රියයි (Active)' : 'අක්‍රියයි (Inactive)',
                             onPressed: () => _toggleMachineStatus(machine),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.edit_outlined, color: GoviColors.primaryDark),
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                            padding: const EdgeInsets.all(4),
+                            icon: const Icon(Icons.edit_outlined, color: GoviColors.primaryDark, size: 20),
                             onPressed: () => _openEditMachine(machine),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.delete_outline, color: GoviColors.danger),
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                            padding: const EdgeInsets.all(4),
+                            icon: const Icon(Icons.delete_outline, color: GoviColors.danger, size: 20),
                             onPressed: () => _confirmDeactivate(machine),
                           ),
                         ],
@@ -328,6 +376,16 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
         currentIndex: 2, // Machines tab active
         selectedItemColor: GoviColors.primary,
         unselectedItemColor: GoviColors.textSecondary,
+        onTap: (index) async {
+          if (index == 1) {
+            await Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const BookingRequestsScreen()),
+            );
+            _loadMyMachines();
+          } else if (index == 0) {
+            _loadMyMachines();
+          }
+        },
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_filled),

@@ -29,6 +29,7 @@ class _AddAvailabilityScreenState extends State<AddAvailabilityScreen> {
   bool _repeatNext3Days = false;
   bool _isLoading = true;
   bool _isSubmitting = false;
+  String? _loadError;
 
   String? _resolveSelectedMachineId(List<MachineModel> list) {
     if (list.isEmpty) return null;
@@ -62,6 +63,10 @@ class _AddAvailabilityScreenState extends State<AddAvailabilityScreen> {
   }
 
   Future<void> _loadMachines() async {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
     try {
       final user = await ApiService.getMe();
       final list = user == null
@@ -76,7 +81,10 @@ class _AddAvailabilityScreenState extends State<AddAvailabilityScreen> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _loadError = e.toString().replaceAll('Exception:', '').trim();
+          _isLoading = false;
+        });
       }
     }
   }
@@ -160,7 +168,32 @@ class _AddAvailabilityScreenState extends State<AddAvailabilityScreen> {
                 children: [
                   const Text('යන්ත්‍රය තෝරන්න (Select Machine)', style: GoviTextStyles.sectionTitle),
                   const SizedBox(height: GoviSpacing.xs),
-                  if (_machines.isEmpty)
+                  if (_loadError != null)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(GoviSpacing.md),
+                      decoration: BoxDecoration(
+                        color: GoviColors.surface,
+                        borderRadius: BorderRadius.circular(GoviSpacing.buttonRadius),
+                        border: Border.all(color: GoviColors.danger),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'යන්ත්‍ර ලැයිස්තුව ලබාගැනීමට නොහැකි විය: $_loadError',
+                            style: GoviTextStyles.caption.copyWith(color: GoviColors.danger),
+                          ),
+                          const SizedBox(height: GoviSpacing.xs),
+                          OutlinedButton.icon(
+                            onPressed: _loadMachines,
+                            icon: const Icon(Icons.refresh, size: 16),
+                            label: const Text('නැවත උත්සාහ කරන්න (Retry)'),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (_machines.isEmpty)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(GoviSpacing.md),
@@ -177,13 +210,18 @@ class _AddAvailabilityScreenState extends State<AddAvailabilityScreen> {
                   else
                     DropdownButtonFormField<String>(
                       initialValue: _selectedMachineId,
+                      isExpanded: true,
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.precision_manufacturing_rounded, color: GoviColors.primary),
                       ),
                       items: _machines.map((m) {
                         return DropdownMenuItem(
                           value: m.id,
-                          child: Text('${m.brand} ${m.modelName ?? ""} (${m.machineTypeSinhala})'),
+                          child: Text(
+                            '${m.brand} ${m.modelName ?? ""} (${m.machineTypeSinhala})',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         );
                       }).toList(),
                       onChanged: (val) => setState(() => _selectedMachineId = val),
@@ -195,16 +233,18 @@ class _AddAvailabilityScreenState extends State<AddAvailabilityScreen> {
                   const SizedBox(height: GoviSpacing.xs),
                   InkWell(
                     onTap: () async {
+                      final now = DateTime.now();
+                      final today = DateTime(now.year, now.month, now.day);
                       final picked = await showDatePicker(
                         context: context,
-                        initialDate: _selectedDate,
-                        firstDate: DateTime.now(),
-                        lastDate: DateTime.now().add(const Duration(days: 60)),
+                        initialDate: _selectedDate.isBefore(today) ? today : _selectedDate,
+                        firstDate: today,
+                        lastDate: today.add(const Duration(days: 60)),
                       );
                       if (picked != null) setState(() => _selectedDate = picked);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                       decoration: BoxDecoration(
                         color: GoviColors.surface,
                         borderRadius: BorderRadius.circular(GoviSpacing.buttonRadius),
@@ -212,14 +252,20 @@ class _AddAvailabilityScreenState extends State<AddAvailabilityScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today_rounded, color: GoviColors.primary),
-                          const SizedBox(width: GoviSpacing.md),
-                          Text(
-                            _selectedDate.toISOString().split('T')[0],
-                            style: GoviTextStyles.bodyBold,
+                          const Icon(Icons.calendar_today_rounded, color: GoviColors.primary, size: 20),
+                          const SizedBox(width: GoviSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              _selectedDate.toISOString().split('T')[0],
+                              style: GoviTextStyles.bodyBold,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          const Spacer(),
-                          const Text('වෙනස් කරන්න (Change)', style: TextStyle(color: GoviColors.primary)),
+                          const SizedBox(width: GoviSpacing.xs),
+                          const Text(
+                            'වෙනස් කරන්න',
+                            style: TextStyle(color: GoviColors.primary, fontWeight: FontWeight.w600),
+                          ),
                         ],
                       ),
                     ),

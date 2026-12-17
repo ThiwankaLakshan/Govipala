@@ -67,11 +67,23 @@ class GoviButton extends StatelessWidget {
         children: [
           Icon(icon, size: 20.0, color: textColor),
           const SizedBox(width: GoviSpacing.sm),
-          Text(label, style: GoviTextStyles.buttonText.copyWith(color: textColor)),
+          Flexible(
+            child: Text(
+              label,
+              style: GoviTextStyles.buttonText.copyWith(color: textColor),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+          ),
         ],
       );
     }
 
-    return Text(label, style: GoviTextStyles.buttonText.copyWith(color: textColor));
+    return Text(
+      label,
+      style: GoviTextStyles.buttonText.copyWith(color: textColor),
+      overflow: TextOverflow.ellipsis,
+      maxLines: 1,
+    );
   }
 }

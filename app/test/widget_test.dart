@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -295,5 +296,51 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('No machines registered under your account'), findsOneWidget);
+  });
+
+  testWidgets('AddAvailabilityScreen works on narrow mobile screen with Sinhala locale',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final ownerMachine = MachineModel(
+      id: 'owner-m1',
+      ownerId: 'owner-1',
+      machineType: MachineType.fourWheelTractor,
+      brand: 'Massey Ferguson',
+      driveType: DriveType.fourWheel,
+      modelName: '240 Di',
+      rateAmount: 3500,
+      rateUnit: RateUnit.hour,
+      serviceGnDivisions: const ['Padaviya Town'],
+      isActive: true,
+      createdAt: DateTime(2026, 11, 20),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: GoviTheme.lightTheme,
+        locale: const Locale('si'),
+        supportedLocales: const [Locale('si'), Locale('en')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: AddAvailabilityScreen(ownerMachines: [ownerMachine]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('වේලාවන් සුරකින්න (Publish Slots)'), findsOneWidget);
+
+    // Open DatePicker under Sinhala locale and close it cleanly
+    await tester.tap(find.text('වෙනස් කරන්න'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.tap(find.byType(TextButton).first);
+    await tester.pumpAndSettle();
   });
 }
