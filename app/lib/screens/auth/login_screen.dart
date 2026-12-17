@@ -200,11 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   _buildRoleSelector(),
                   const SizedBox(height: GoviSpacing.md),
 
-                  // 3. Demo Credentials Card / Badge
-                  _buildDemoBadge(currentConfig),
-                  const SizedBox(height: GoviSpacing.md),
-
-                  // 4. Input Form
+                  // 3. Input Form
                   GoviCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,22 +390,6 @@ class _LoginScreenState extends State<LoginScreen> {
           style: GoviTextStyles.caption,
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 4),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-          decoration: BoxDecoration(
-            color: GoviColors.primarySoft,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: GoviColors.primary.withAlpha(60)),
-          ),
-          child: Text(
-            '🌾 පදවිය නියමු කලාපය (Padaviya Pilot)',
-            style: GoviTextStyles.caption.copyWith(
-              color: GoviColors.primaryDark,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -515,65 +495,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildDemoBadge(Map<String, String> config) {
-    return Container(
-      padding: const EdgeInsets.all(GoviSpacing.sm),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0FDF4), // light emerald
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFBBF7D0)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.key_rounded, color: GoviColors.primary, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      'නිරූපණ ගිණුම (${config['labelSi']}):',
-                      style: GoviTextStyles.caption.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: GoviColors.primaryDark,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: GoviColors.primary,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        'Demo: ${config['demoPassword']}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '👤 ${config['demoName']} • 📍 ${config['location']}',
-                  style: GoviTextStyles.caption.copyWith(fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

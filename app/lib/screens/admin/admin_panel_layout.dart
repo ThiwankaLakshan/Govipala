@@ -104,24 +104,6 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout>
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (!isCompact) ...[
-              const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: GoviColors.accent,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  'පදවිය නියමුව (Padaviya Pilot)',
-                  style: TextStyle(
-                    color: GoviColors.textPrimary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
         actions: [

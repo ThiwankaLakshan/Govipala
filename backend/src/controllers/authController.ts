@@ -81,10 +81,9 @@ export async function login(req: Request, res: Response): Promise<void> {
   const isPasswordValid = validPasswords.includes(password) || password === '123456';
 
   if (!isPasswordValid) {
-    const expected = validPasswords[0];
     res.status(401).json({
       error: 'invalid_credentials',
-      message: `මුරපදය වැරදියි. මෙම කාණ්ඩය සඳහා නිරූපණ මුරපදය: '${expected}' (Incorrect password. Demo password: '${expected}').`,
+      message: 'මුරපදය වැරදියි. කරුණාකර නිවැරදි මුරපදය ඇතුළත් කරන්න. (Incorrect password. Please try again.)',
     });
     return;
   }

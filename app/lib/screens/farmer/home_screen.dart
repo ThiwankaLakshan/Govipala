@@ -5,7 +5,6 @@ import '../../services/api_service.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/text_styles.dart';
-import '../../widgets/govi_card.dart';
 import '../../widgets/status_chip.dart';
 import 'browse_machines_screen.dart';
 import 'my_bookings_screen.dart';
@@ -205,34 +204,6 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
                     color: GoviColors.info,
                   ),
                 ],
-              ),
-              const SizedBox(height: GoviSpacing.xl),
-
-              // Bottom Banner: Pilot Scope info
-              GoviCard(
-                padding: const EdgeInsets.all(GoviSpacing.md),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.verified_outlined,
-                      color: GoviColors.primary,
-                      size: 28.0,
-                    ),
-                    const SizedBox(width: GoviSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text('පදවිය නියමු ව්‍යාපෘතිය', style: GoviTextStyles.bodyBold),
-                          Text(
-                            'පදවිය ප්‍රාදේශීය ලේකම් කොට්ඨාසයේ සියලුම ග්‍රාම නිලධාරී වසම් සඳහා වලංගු වේ.',
-                            style: GoviTextStyles.caption,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
