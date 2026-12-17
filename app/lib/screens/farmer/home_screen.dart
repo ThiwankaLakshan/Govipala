@@ -85,12 +85,8 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
             icon: const Icon(Icons.search_rounded),
             onPressed: () => _openBrowse(),
           ),
-          if (widget.onLogout != null)
-            IconButton(
-              tooltip: 'ඉවත්වන්න (Logout)',
-              icon: const Icon(Icons.logout_rounded),
-              onPressed: widget.onLogout,
-            ),
+          // Reserved space for the compact floating Logout button on the top right
+          if (widget.onLogout != null) const SizedBox(width: 78),
           const SizedBox(width: GoviSpacing.xs),
         ],
       ),

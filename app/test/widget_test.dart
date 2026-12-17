@@ -170,7 +170,9 @@ void main() {
 
     expect(find.text('ගොවිපල | Govipala'), findsOneWidget);
     expect(find.byType(GoviButton), findsOneWidget);
-    expect(find.text('ඉවත්වන්න (Logout)'), findsOneWidget);
+    expect(find.text('Logout'), findsNothing);
+    expect(find.text('ඉවත්වන්න (Logout)'), findsNothing);
+    expect(find.text('Online'), findsNothing);
   });
 
   testWidgets('AdminPanelLayout switches all 4 tabs and opens dialogs cleanly on desktop',
@@ -192,6 +194,8 @@ void main() {
 
     // Verify top header & all 4 tabs are visible
     expect(find.text('ගොවිපල පරිපාලක පුවරුව (Govipala Admin)'), findsOneWidget);
+    expect(find.text('Logout'), findsOneWidget);
+    expect(find.text('Online'), findsNothing);
     expect(find.text('පුවරුව (Dashboard)'), findsOneWidget);
     expect(find.text('පරිශීලකයින් (Users)'), findsOneWidget);
     expect(find.text('යන්ත්‍ර (Machines)'), findsOneWidget);

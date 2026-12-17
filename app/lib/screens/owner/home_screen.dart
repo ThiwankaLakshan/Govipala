@@ -159,12 +159,8 @@ class _OwnerHomeScreenState extends State<OwnerHomeScreen> {
               _loadMyMachines();
             },
           ),
-          if (widget.onLogout != null)
-            IconButton(
-              tooltip: 'ඉවත්වන්න (Logout)',
-              icon: const Icon(Icons.logout_rounded),
-              onPressed: widget.onLogout,
-            ),
+          // Reserved space for the compact floating Logout button on the top right
+          if (widget.onLogout != null) const SizedBox(width: 78),
           const SizedBox(width: GoviSpacing.xs),
         ],
       ),

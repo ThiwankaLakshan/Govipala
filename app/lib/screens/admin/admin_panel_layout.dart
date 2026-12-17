@@ -128,8 +128,8 @@ class _AdminPanelLayoutState extends State<AdminPanelLayout>
                     ),
                     onPressed: widget.onSwitchToMobileApp,
                   ),
-          // Reserved space for the floating Logout/Online pill on the top right
-          SizedBox(width: isCompact ? 196 : 220),
+          // Reserved space for the compact floating Logout button on the top right
+          SizedBox(width: isCompact ? 80 : 88),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(50),
