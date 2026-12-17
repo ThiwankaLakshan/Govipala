@@ -10,6 +10,14 @@ import { MachineRecord } from '../models/machine';
 import { BookingRecord, adminCreateBookingSchema } from '../models/booking';
 import { AvailabilitySlotRecord, createSlotsSchema, updateSlotSchema } from '../models/availability';
 
+function isDbConnectionError(err: any): boolean {
+  return Boolean(
+    err?.code === 'ECONNREFUSED' ||
+    err?.message?.includes('connect ECONNREFUSED') ||
+    (Array.isArray(err?.errors) && err.errors.some((e: any) => e?.code === 'ECONNREFUSED'))
+  );
+}
+
 const adminCreateUserSchema = z.object({
   full_name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
   role: z.enum(['owner', 'farmer', 'both', 'admin']),
@@ -421,7 +429,7 @@ export async function updateAdminUserStatus(req: Request, res: Response): Promis
   }
 
   const { status, reason } = parseResult.data;
-  const adminId = req.user?.id || 'admin-system';
+  const adminId = req.user?.id || '99999999-0000-0000-0000-000000000001';
   const adminName = req.user?.full_name || 'Admin';
 
   try {
@@ -434,12 +442,13 @@ export async function updateAdminUserStatus(req: Request, res: Response): Promis
 
     // Check affected bookings if suspending or deleting (per FR-9.4)
     const affectedBookingsRes = await query(
-      `SELECT b.*, m.machine_type, m.brand 
-       FROM bookings b 
-       JOIN machines m ON b.machine_id = m.id 
-       WHERE (b.farmer_id = $1 OR m.owner_id = $1) 
-         AND b.status IN ('pending', 'confirmed') 
-         AND b.start_time >= now()`,
+      `SELECT b.*, m.machine_type, m.brand, s.slot_date, s.start_time, s.end_time
+       FROM bookings b
+       JOIN availability_slots s ON b.slot_id = s.id
+       JOIN machines m ON s.machine_id = m.id
+       WHERE (b.farmer_id = $1 OR m.owner_id = $1)
+         AND b.status IN ('requested', 'confirmed', 'in_progress')
+         AND s.slot_date >= CURRENT_DATE`,
       [id]
     );
 
@@ -465,6 +474,15 @@ export async function updateAdminUserStatus(req: Request, res: Response): Promis
       affected_bookings: affectedBookingsRes.rows,
     });
   } catch (err: any) {
+    if (!isDbConnectionError(err)) {
+      console.error('Error updating admin user status:', err);
+      res.status(500).json({
+        error: 'internal_error',
+        message: 'Failed to update user status.',
+      });
+      return;
+    }
+
     const idx = devUsers.findIndex((u) => u.id === id);
     if (idx === -1) {
       res.status(404).json({ error: 'user_not_found', message: 'User not found.' });

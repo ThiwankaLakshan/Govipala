@@ -110,6 +110,95 @@ describe('Admin Panel API Endpoints (/api/v1/admin)', () => {
       expect(successRes.body.user.status).toBe('suspended');
       expect(successRes.body).toHaveProperty('affected_bookings');
     });
+
+    it('updates user status via PostgreSQL joining bookings through availability_slots', async () => {
+      const targetUserId = '1fc6665f-d22a-4cf5-ba85-771291db1211';
+      let currentStatus = 'active';
+      const executedSql: string[] = [];
+
+      jest.spyOn(db, 'query').mockImplementation(async (text: string, params?: any[]) => {
+        executedSql.push(text);
+        if (text.includes('firebase_uid = $1') || text.includes("email = 'admin@govipala.lk'")) {
+          return {
+            rows: [
+              {
+                id: '99999999-0000-0000-0000-000000000001',
+                firebase_uid: 'dev_uid_admin@govipala.lk',
+                email: 'admin@govipala.lk',
+                full_name: 'Govipala System Admin',
+                role: 'admin',
+                status: 'active',
+                preferred_lang: 'si',
+                created_at: new Date(),
+                updated_at: new Date(),
+              },
+            ],
+            rowCount: 1,
+          } as any;
+        }
+        if (text.includes('SELECT * FROM users WHERE id = $1')) {
+          return {
+            rows: [
+              {
+                id: targetUserId,
+                full_name: 'thiwanka',
+                role: 'farmer',
+                status: currentStatus,
+                preferred_lang: 'si',
+                created_at: new Date(),
+                updated_at: new Date(),
+              },
+            ],
+            rowCount: 1,
+          } as any;
+        }
+        if (text.includes('FROM bookings b')) {
+          expect(text).toContain('JOIN availability_slots s ON b.slot_id = s.id');
+          expect(text).toContain('JOIN machines m ON s.machine_id = m.id');
+          expect(text).not.toContain('b.machine_id');
+          expect(text).not.toContain('b.start_time');
+          return { rows: [], rowCount: 0 } as any;
+        }
+        if (text.includes('UPDATE users SET status = $1')) {
+          currentStatus = params?.[0];
+          return {
+            rows: [
+              {
+                id: targetUserId,
+                full_name: 'thiwanka',
+                role: 'farmer',
+                status: currentStatus,
+                preferred_lang: 'si',
+                created_at: new Date(),
+                updated_at: new Date(),
+              },
+            ],
+            rowCount: 1,
+          } as any;
+        }
+        if (text.includes('INSERT INTO admin_audit_log')) {
+          return { rows: [{ id: 'audit-1' }], rowCount: 1 } as any;
+        }
+        return { rows: [], rowCount: 0 } as any;
+      });
+
+      const suspendRes = await request(app)
+        .patch(`/api/v1/admin/users/${targetUserId}/status`)
+        .set('Authorization', adminToken)
+        .send({ status: 'suspended', reason: 'Admin moderation check' });
+
+      expect(suspendRes.status).toBe(200);
+      expect(suspendRes.body.user.status).toBe('suspended');
+      expect(executedSql.some((s) => s.includes('UPDATE users SET status = $1'))).toBe(true);
+
+      const activateRes = await request(app)
+        .patch(`/api/v1/admin/users/${targetUserId}/status`)
+        .set('Authorization', adminToken)
+        .send({ status: 'active', reason: 'Reactivated after review' });
+
+      expect(activateRes.status).toBe(200);
+      expect(activateRes.body.user.status).toBe('active');
+    });
   });
 
   describe('Machine Moderation Endpoints', () => {
